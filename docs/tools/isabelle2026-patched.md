@@ -1,7 +1,7 @@
 # Patched Isabelle2026 setup
 
 Use the ARM64 macOS Isabelle2026 distribution, revision `096842708b28`, with the
-published `thm.ML` fix. The local installation is
+kernel fixes of upstream commit `7a25848`. The local installation is
 `$HOME/Applications/Isabelle2026-patched.app`, and its main profile is
 `utp-2026-patched`. The 2025-2 installation and its profile remain separate.
 
@@ -12,10 +12,20 @@ toolkit forks carry the Isabelle2026 compatibility commits.
 
 The [official ARM archive](https://isabelle.in.tum.de/website-Isabelle2026/dist/Isabelle2026_macos_arm.tar.gz)
 has SHA-256 `7244e596d44ee9fbb8b988ef2990474b3385fa4a7ec1343867b224a13b6ddc28`.
-Verify the archive before extraction. In `src/Pure/thm.ML`, compare the
-`bicompose_aux` / `newAs` context with the
-[published patch](https://isabelle.systems/zulip-archive/stream/247541-Mirror.3A-Isabelle-Users-Mailing-List/topic/.E5.9B.9E.E5.A4.8D.3A.20.5Bisabelle.5D.20Soundness-critical.20issues.20in.20thm.2EML.html).
-For this revision, its exact changes are:
+Verify the archive before extraction. Then apply upstream commit
+[`7a25848`](https://github.com/isabelle-prover/mirror-isabelle/commit/7a258483fd3b501a7c365487dc0e06b7078af01f)
+("kernel fixes 04, 05, 06, 07, 08", 25 November 2026) from `Contents/Resources`:
+
+```bash
+curl -sSfL -o 7a25848.patch \
+  https://github.com/isabelle-prover/mirror-isabelle/commit/7a258483fd3b501a7c365487dc0e06b7078af01f.patch
+git apply --include=src/Pure/thm.ML --include=src/Pure/unify.ML \
+  --include=src/ZF/UNITY/Follows.thy 7a25848.patch
+```
+
+Its `thm.ML` hunk is the
+[published `bicompose_aux` patch](https://isabelle.systems/zulip-archive/stream/247541-Mirror.3A-Isabelle-Users-Mailing-List/topic/.E5.9B.9E.E5.A4.8D.3A.20.5Bisabelle.5D.20Soundness-critical.20issues.20in.20thm.2EML.html)
+for the three reported cases; omit its `--include` if `thm.ML` already has it:
 
 ```diff
 -          (case rename_bvars dpairs tpairs B As0 of
@@ -24,6 +34,10 @@ For this revision, its exact changes are:
 -              in (map (strip_apply (Same.commit term) B) As0, deriv_rule1 I proof rder) end
 +              in (map (strip_apply (Same.commit term) Bi) As0, deriv_rule1 I proof rder) end
 ```
+
+Its `unify.ML` hunks rewrite `matchcopy` and `MATCH`, the higher-order matching
+that `bicompose` uses; for this revision they apply with a two-line offset.
+The `Follows.thy` hunk adapts ZF proofs to the new matching.
 
 Source edits take effect only after rebuilding Pure and HOL. The runtime root
 inside this macOS bundle is `Contents/Resources`; the top-level `heaps` entry
@@ -43,7 +57,8 @@ ISABELLE_NAME="$ISABELLE_IDENTIFIER"
 
 This keeps inherited macOS GUI settings from directing the new prover into an
 older profile, while allowing the separate paper profile. Use macOS's normal
-Gatekeeper and App Management approvals when required.
+Gatekeeper and App Management approvals when required; writing inside the
+bundle needs App Management permission for the terminal that applies the patch.
 
 ## Profile and build
 
@@ -87,11 +102,9 @@ pide_ai_build_encode_symbols = false
 
 These settings preserve the existing source encoding. This tool version uses
 `node` and `session_id`, millisecond timeouts, and `ranged_origins` in place of
-`find_entities`. The project MCP configuration runs
-[`scripts/pide-mcp.sh`](../../scripts/pide-mcp.sh), which fixes the executable
-and profile and locates the current worktree. The old global wrapper is unchanged.
-Refresh only the affected client connection after changing its command; see
-[Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
+`find_entities`. [`scripts/pide-mcp.sh`](../../scripts/pide-mcp.sh) starts the
+server with this executable and profile for the worktree that contains it; use
+it as the MCP client's command, and reconnect the client after changing it.
 
 ## Verification and rollback
 
@@ -101,6 +114,10 @@ saved invalid proof was rejected independently at a proof command. The Pure
 build database's kernel-source digest matches the patched `thm.ML`.
 PIDE verification checks the AP parallel theory, the project entry, the actual
 runtime installation/profile, and complete processing of the loaded theories.
+On 29 November 2026, after adding the `unify.ML` part of `7a25848`, Pure/HOL
+were rebuilt, the regression helpers and ordinary valid proofs passed again, the
+three saved invalid proofs were rejected at the same proof commands, and the
+complete `UTP-Angelic-CSP` build passed with no proof changes.
 Passing those regressions establishes only that those examples are blocked.
 It does not establish that Isabelle has no other soundness defects.
 
@@ -115,7 +132,10 @@ The paper-only helper's mock check fails on both the initial snapshot and the
 updated checkout because its existing filter omits the split parallel filenames.
 A paper-only proof build was not part of this verification.
 
-For rollback, review the upgrade-only diff and restore only its allowlisted files
+To undo only the `unify.ML` addition, reverse-apply that part of the patch
+(`git apply -R --include=src/Pure/unify.ML --include=src/ZF/UNITY/Follows.thy
+7a25848.patch`) and rebuild Pure and HOL.
+For rollback to 2025-2, review the upgrade-only diff and restore only its allowlisted files
 from the snapshot's `initial/working-files.tar.gz`, preserving any later edits. Restore the saved
 project MCP configuration, then select `/Applications/Isabelle2025-2.app/bin/isabelle`
 and `utp-2025-2`. During initial GUI approval, the inherited old identifier caused

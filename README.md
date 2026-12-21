@@ -33,9 +33,11 @@ closure and mapping laws with explicit premises. See the
 
 ## Build
 
-Use **Isabelle2026 (revision `096842708b28`) with the published kernel fix**
-and the dependency revisions in `deps/`. The fix changes `bicompose_aux`
-in `src/Pure/thm.ML`; an unpatched Isabelle2026 installation is insufficient.
+Use **Isabelle2026 (revision `096842708b28`) with the upstream kernel fixes**
+and the dependency revisions in `deps/`. The fixes, from upstream commit
+`7a25848`, change `bicompose_aux` in `src/Pure/thm.ML` and higher-order
+matching in `src/Pure/unify.ML`; an unpatched Isabelle2026 installation is
+insufficient.
 See [patched installation setup](docs/tools/isabelle2026-patched.md).
 The submodules use GitHub SSH URLs. Abstract_Prog_Syntax comes from
 `isabelle-utp`; the others use the forks recorded in [.gitmodules](.gitmodules),
