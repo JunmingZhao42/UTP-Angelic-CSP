@@ -12,21 +12,22 @@ Source files, in import order:
 
 [Shared notation](README.md#shared-notation).
 
-AP processes share the RAD alphabet. AP sequential composition is AD sequential
-composition applied to AP processes, and the paper relates that composition to RAD through `RA1`
-and `H1`. We define AP parallel the same way: a parallel by merge on AP processes,
-related to RAD parallel by refinement, with equality for nondivergent operands.
+AP processes share the RAD alphabet. Like AP sequential composition, which is AD
+sequential composition on AP processes, AP parallel is defined directly on AP
+processes. AP parallel relates to RAD parallel through `RA1` and `H1`: by
+refinement in general, and by equality for nondivergent operands.
 
-- [Merge conditions](#merge-conditions)
-- [The lifted merge](#the-lifted-merge)
-- [Closure](#closure)
-- [Monotonicity and choice](#monotonicity-and-choice)
-- [Symmetry and associativity](#symmetry-and-associativity)
-- [Zero laws](#zero-laws)
-- [Relation to RAD](#relation-to-rad)
-- [Angelic choice against a synchronising partner](#angelic-choice-against-a-synchronising-partner)
-- [Not covered](#not-covered)
-- [AP theories](#ap-theories)
+- [Angelic process parallel](#angelic-process-parallel)
+  - [Merge conditions](#merge-conditions)
+  - [The lifted merge](#the-lifted-merge)
+  - [Closure](#closure)
+  - [Monotonicity and choice](#monotonicity-and-choice)
+  - [Symmetry and associativity](#symmetry-and-associativity)
+  - [Zero laws](#zero-laws)
+  - [Relation to RAD](#relation-to-rad)
+  - [Angelic choice against a synchronising partner](#angelic-choice-against-a-synchronising-partner)
+  - [Not covered](#not-covered)
+  - [AP theories](#ap-theories)
 
 ## Merge conditions
 
@@ -39,11 +40,10 @@ RA3APm M ≡ II_AP ◁ wait ▷ M
 ```
 
 - [`RA2APm`](../../reactive-angelic-designs/utp_rad_parallel_merge.thy#L41) normalises the trace, as `RA2` does for processes. RAD's `RA2m`
-  also requires a trace extension in the output:
-  `RA2m M = RA2APm M ∧ (∃v ∈ ac'. tr ≤ v.tr)`. AP drops that conjunct, since an AP
-  process can diverge with no trace extension among its choices.
+  also requires a trace extension in the output; AP drops that conjunct, since an
+  AP process can diverge with no trace extension among its choices.
 - [`RA3APm`](../../angelic-processes/utp_ap_parallel_merge.thy#L14) makes a waiting merge the AP skip, as `RA3AP P = II_AP ◁ wait ▷ P`.
-- `RA3APm` is idempotent and monotone.
+  `RA3APm` is idempotent and monotone.
 
 ## The lifted merge
 
@@ -53,13 +53,12 @@ completed, and add the AP waiting condition:
 ```isabelle
 merge_rad  ≡ ac'_lift_merge ∘ merge_rdes
 merge_ap   ≡ RA3APm ∘ H3m ∘ H1m ∘ merge_rad
-merge_ades ≡ H3m ∘ H1m ∘ ac'_lift_merge ∘ merge_des_raw
 
 P ∥AP[j] Q ≡ P ∥[merge_ap j] Q
 ```
 
-[`merge_ap_obs`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L22) unfolds `merge_ap j` at a started, non-waiting prior. Write
-`obs(ok,s)` for an RD observation and `M` for `merge_rdes j`:
+[`merge_ap_obs`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L22) unfolds `merge_ap j` at a started, non-waiting prior, with
+`obs(ok,s)` an RD observation and `M = merge_rdes j`:
 
 ```isabelle
 merge_ap j ((True,s),(okL,acL),(okR,acR),(ok',ac')) ↔
@@ -68,16 +67,15 @@ merge_ap j ((True,s),(okL,acL),(okR,acR),(ok',ac')) ↔
    (∀sL ∈ acL. ∀sR ∈ acR. ∃s'. M(obs(True,s),obs(okL,sL),obs(okR,sR),obs(False,s'))))
 ```
 
-- The second disjunct holds once a branch diverges and the branch states merge.
-  Then any output is allowed, including `ac' = {}`, as in AD.
-- With both branches terminating, the second disjunct is false and `merge_ap j` is
-  the RAD lift ([`merge_ap_both_ok`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L40)).
+- Once a branch diverges and the branch states merge, the second disjunct allows
+  any output, including `ac' = {}`, as in AD.
+- With both branches terminating, `merge_ap j` is the RAD lift
+  ([`merge_ap_both_ok`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L40)).
 
 ## Closure
 
-Each closure rule holds for any `M` that satisfies its merge premises. For every
-`j`, `merge_ap j` satisfies each merge premise, which gives the closure law for
-`∥AP[j]` with no A2 premise and no premise on `j`:
+For every `j`, `merge_ap j` meets the merge premises, so the `∥AP[j]` laws need no
+A2 premise and no premise on `j`:
 
 | `P ∥[M] Q` is | Operand premises | Merge premises | Lemma | `merge_ap j` | `P ∥AP[j] Q` |
 | --- | --- | --- | --- | --- | --- |
@@ -86,25 +84,23 @@ Each closure rule holds for any `M` that satisfies its merge premises. For every
 | `AP` | Both `AP` | `H1m`, `H2m`, `ADm`, `RA2APm`, `RA3APm` | [`ap_par_by_merge_AP`](../../angelic-processes/utp_ap_parallel_laws.thy#L24) | [`merge_ap_H1m`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L70), [`merge_ap_H2m`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L86), [`merge_ap_ADm`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L100), [`merge_ap_RA2APm`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L120), [`merge_ap_RA3APm`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L157) | [`ap_par_AP`](../../angelic-processes/utp_ap_parallel_operator.thy#L21) |
 | `A2` | Both `A2` | `A2m` | [`A2_par_by_merge`](../../angelic-designs/utp_ades_parallel_laws.thy#L81) | [`merge_ap_A2m`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L160) | [`ap_par_A2`](../../angelic-processes/utp_ap_parallel_operator.thy#L27) |
 
-The `RA2` rule is RAD's. AP operands meet its `PBMH_ades` premise
+AP operands meet the `PBMH_ades` premise of RAD's `RA2` rule
 ([`AP_is_PBMH_ades`](../../angelic-processes/utp_ap_healthy.thy#L413)).
 
-For `∥AP[j]`, parallel also preserves nondivergence:
+`∥AP[j]` also preserves nondivergence, without the A2 premise of RAD's `NDRAD`
+closure:
 
 | Result of `P ∥AP[j] Q` | Operand premises | Lemma |
 | --- | --- | --- |
 | `NDAP` | Both `AP`, `NDAP` | [`ap_par_NDAP`](../../angelic-processes/utp_ap_parallel_operator.thy#L32) |
 
-RAD's `NDRAD` closure needs A2 operands; AP's `NDAP` closure does not.
-
 ## Monotonicity and choice
 
-AP choices are disjunction and conjunction
+`⊓AP` is `∨` and `⊔AP` is `∧`
 ([`AP_demonic_choice`](../../angelic-processes/utp_ap_ops.thy#L108),
-[`AP_angelic_choice`](../../angelic-processes/utp_ap_ops.thy#L16)), so the generic `∨` and
-`∧` [laws](Generic.md#parallel-operator) give the laws below for any `M`. The
-last column gives each law for `∥AP[j]`. These `∥AP[j]` laws, and those of the
-next two sections, are for AP operands.
+[`AP_angelic_choice`](../../angelic-processes/utp_ap_ops.thy#L16)), so the
+[generic laws](Generic.md#parallel-operator) apply. Here and in the next two
+sections, the `∥AP[j]` laws are for AP operands.
 
 | Property | Law for $P \parallel_M Q$ | Lemma | `P ∥AP[j] Q` |
 | --- | --- | --- | --- |
@@ -115,23 +111,19 @@ next two sections, are for AP operands.
 | Subdistributes over `⊔AP` | $(P \parallel_M R) \sqcup_{AP} (Q \parallel_M R) \sqsubseteq$<br>$(P \sqcup_{AP} Q) \parallel_M R$ | [`par_by_merge_conj_subdistr`](../../deps/UTP/utp_concurrency.thy#L350) | [`ap_par_angelic_subdistr`](../../angelic-processes/utp_ap_parallel_algebra.thy#L40) |
 
 For `∥AP[j]`, the right subdistribution becomes an equality for nondivergent
-operands:
+operands, with `R` intersection-closed as in [RAD](RAD.md#monotonicity-and-choice):
 
 | Property | Law | Operand premises | Lemma |
 | --- | --- | --- | --- |
 | Distributes over `⊔AP` | $(P \parallel_{AP[j]} R) \sqcup_{AP} (Q \parallel_{AP[j]} R) =$<br>$(P \sqcup_{AP} Q) \parallel_{AP[j]} R$ | All `AP`, `NDAP`; `R` intersection-closed | [`ap_par_angelic_distr`](../../angelic-processes/utp_ap_parallel_algebra.thy#L48) |
 
-Here `R` is intersection-closed as in the [RAD guide](RAD.md#monotonicity-and-choice).
-The left-hand law follows from the right-hand one by commutativity when `j` is
-`SymMerge`.
+The left law follows by commutativity when `j` is `SymMerge`.
 
 ## Symmetry and associativity
 
-For any `M`, the [generic laws](Generic.md#parallel-operator) give symmetry from
-`SymMerge` ([`par_by_merge_comm`](../../deps/UTP/utp_concurrency.thy#L414)), and associativity from `SymMerge` and
-`AssocMerge` ([`par_by_merge_assoc`](../../deps/UTP/utp_concurrency_assoc.thy#L30)) or, on nondivergent operands, from
-`AssocMerge` of the guarded merge ([`par_by_merge_assoc_guard`](../../deps/UTP/utp_concurrency_assoc.thy#L75)). With premises
-on `j`, the lifted merge has these properties:
+Symmetry follows from `SymMerge` ([`par_by_merge_comm`](../../deps/UTP/utp_concurrency.thy#L414)), and associativity from
+`SymMerge` and `AssocMerge` ([`par_by_merge_assoc`](../../deps/UTP/utp_concurrency_assoc.thy#L30)) or, on nondivergent operands,
+from `AssocMerge` of the guarded merge ([`par_by_merge_assoc_guard`](../../deps/UTP/utp_concurrency_assoc.thy#L75)).
 
 | Property of `merge_ap j` | Premises on `j` | Lemma |
 | --- | --- | --- |
@@ -139,19 +131,16 @@ on `j`, the lifted merge has these properties:
 | `AssocMerge` | `Functional`, `mergeable`, `AssocMerge` | [`merge_ap_AssocMerge`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L191) |
 | `AssocMerge` on nondivergent branches | `Functional`, `AssocMerge` | [`merge_ap_guard_AssocMerge`](../../angelic-processes/utp_ap_parallel_lifted_merge.thy#L345) |
 
-So `∥AP[j]` is symmetric and associative:
-
 | Law | Operand premises | Premises on `j` | Lemma |
 | --- | --- | --- | --- |
 | $P \parallel_{AP[j]} Q = Q \parallel_{AP[j]} P$ | - | `SymMerge` | [`ap_par_comm`](../../angelic-processes/utp_ap_parallel_algebra.thy#L14) |
 | $(P \parallel_{AP[j]} Q) \parallel_{AP[j]} R =$<br>$P \parallel_{AP[j]} (Q \parallel_{AP[j]} R)$ | - | `SymMerge`, `AssocMerge`, `mergeable`, `Functional` | [`ap_par_assoc_det`](../../angelic-processes/utp_ap_parallel_algebra.thy#L186) |
 | $(P \parallel_{AP[j]} Q) \parallel_{AP[j]} R =$<br>$P \parallel_{AP[j]} (Q \parallel_{AP[j]} R)$ | All `NDAP` | `SymMerge`, `AssocMerge`, `Functional` | [`ap_par_assoc_det_nd`](../../angelic-processes/utp_ap_parallel_algebra.thy#L192) |
 
-- Associativity for all operands matches AD's
-  [`ades_par_assoc_det`](AD.md#symmetry-and-associativity).
-- RAD has no such law: as in [RD](RD.md#symmetry-and-associativity), a divergent
-  branch still constrains the output trace, and a deterministic total `j` is not
-  enough.
+Associativity for all operands matches AD's
+[`ades_par_assoc_det`](AD.md#symmetry-and-associativity). RAD has no such law: as in
+[RD](RD.md#symmetry-and-associativity), a divergent branch still constrains the
+output trace, so a deterministic total `j` is not enough.
 
 ## Zero laws
 
@@ -161,14 +150,13 @@ So `∥AP[j]` is symmetric and associative:
 | $P \parallel_{AP[j]} \mathit{Chaos}_{AP} =$<br>$\mathit{Chaos}_{AP} \parallel_{AP[j]} P = \mathit{Chaos}_{AP}$ | `P is AP`, with a singleton observation at the prior trace | merges empty traces | [`ap_par_chaos`](../../angelic-processes/utp_ap_parallel_algebra.thy#L117) |
 | $P \parallel_{AP[j]} \mathit{ChaosCSP}_{AP} =$<br>$\mathit{ChaosCSP}_{AP} \parallel_{AP[j]} P = \mathit{Chaos}_{AP}$ | same | same | [`ap_par_chaos`](../../angelic-processes/utp_ap_parallel_algebra.thy#L117) |
 
-- The Chaos premises correspond to those of RAD's `rad_par_chaos`, stated on AP
-  observations: at every started, non-waiting prior `s`, `P` has an observation
-  `P(True,s,c,{v})` with `v.tr = s.tr`, and `j` has a result, of any trace, for
-  empty branch traces.
-- The last row shows the cost of the AD completion. A divergent branch releases
+- The Chaos premises are those of RAD's `rad_par_chaos` on AP observations: at
+  every started, non-waiting prior `s`, `P` has an observation `P(True,s,c,{v})`
+  with `v.tr = s.tr`, and `j` has a result, of any trace, for empty branch traces.
+- The last row shows the cost of the AD completion: a divergent branch releases
   the output, so `ChaosCSP_AP`, which keeps its history in sequence, behaves like
-  `Chaos_AP` in parallel.
-- AP sequential composition does the same to a divergent first operand.
+  `Chaos_AP` in parallel. AP sequential composition does the same to a divergent
+  first operand.
 
 ## Relation to RAD
 
@@ -182,12 +170,11 @@ As for sequential composition (paper Theorems 61 to 63), AP parallel is refined 
 | `RA1 (P ∥AP[j] Q) = RA1 P ∥RAD[j] RA1 Q` | Both `AP`, `NDAP` | [`ap_par_RA1`](../../angelic-processes/utp_ap_parallel_operator.thy#L184) |
 | `ac2p (RA1 (P ∥AP[j] Q)) =`<br>`ac2p (RA1 P) ∥RD[j] ac2p (RA1 Q)` | Both `AP`, `NDAP`, `A2` | [`ap_par_ac2p`](../../angelic-processes/utp_ap_parallel_operator.thy#L191) |
 
-- The right-hand side `H1 (RA1 P ∥RAD[j] RA1 Q)` was the previous AP parallel.
-- That operator needed A2 operands for closure, and gave `Chaos_AP` and
-  `ChaosCSP_AP` the same parallel results ([`Chaos_AP_same_RAD`](../../angelic-processes/utp_ap_ops.thy#L333)).
-- On divergent operands only the refinement holds.
+The right-hand side `H1 (RA1 P ∥RAD[j] RA1 Q)` was the previous AP parallel. That
+operator needed A2 operands for closure, and gave `Chaos_AP` and `ChaosCSP_AP` the
+same parallel results ([`Chaos_AP_same_RAD`](../../angelic-processes/utp_ap_ops.thy#L333)).
 
-The round trips between AP and RD, through `F(P) = ac2p (RA1 P)` and
+Round trips between AP and RD, through `F(P) = ac2p (RA1 P)` and
 `G(D) = H1 (p2ac D)`:
 
 | Operand premises | Round trip | Lemma |

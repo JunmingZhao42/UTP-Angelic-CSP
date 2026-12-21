@@ -68,28 +68,27 @@ the inputs of a three-way merge, hence the cyclic form.
 
 ## Associativity on nondivergent operands
 
-`par_by_merge_assoc` needs `AssocMerge M` at every observation. Some design merges
-fail `AssocMerge` when a branch diverges. A branch diverges when the branch starts
-(`ok`) but does not terminate (`okL` or `okR` false). `H3m` then allows any output, yet the two bracketings can differ. Take
-`P` diverging in state `sP`, with `Q` and `R` terminating in `sQ` and `sR`:
+`par_by_merge_assoc` needs `AssocMerge M` at every observation, and some design
+merges fail `AssocMerge` when a branch diverges: the branch starts (`ok`) but does
+not terminate (`okL` or `okR` false). `H3m` then allows any output, yet the two
+bracketings can differ. Take `P` diverging in state `sP`, with `Q` and `R`
+terminating in `sQ` and `sR`:
 
 - D: the [lifted merge](D.md#the-lifted-merge) gives any output after a
   divergence, but only if some merged state exists, `∃u. j(s,sL,sR,u)`. So
   `(P ∥ Q) ∥ R` checks that `sP` merges with `sQ`, while `P ∥ (Q ∥ R)` checks that
-  `sP` merges with the merge of `sQ` and `sR`. With a partial `j`, one check can pass
-  while the other fails. With a `mergeable` `j` both pass, so `par_by_merge_assoc`
+  `sP` merges with the merge of `sQ` and `sR`. With a partial `j` one check can pass
+  while the other fails; with a `mergeable` `j` both pass, so `par_by_merge_assoc`
   applies to all operands
   ([`des_par_assoc`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L215)).
 - RD: completion lets a divergent result end with any extension of the merged trace.
-  In `(P ∥ Q) ∥ R` the intermediate result diverges, so the intermediate trace may
-  grow before meeting `R`. In `P ∥ (Q ∥ R)` the intermediate result terminates, so the
-  intermediate trace cannot grow. The
-  two agree only when `j` absorbs extensions ([RD](RD.md#symmetry-and-associativity)).
+  In `(P ∥ Q) ∥ R` the intermediate result diverges, so its trace may grow before
+  meeting `R`; in `P ∥ (Q ∥ R)` the intermediate result terminates, so its trace
+  cannot grow. The two agree only when `j` absorbs extensions
+  ([RD](RD.md#symmetry-and-associativity)).
 
-For such merges, we ask for `AssocMerge` only on nondivergent observations, and for
-nondivergent operands in return.
-
-[`merge_guard`](../../deps/UTP/utp_concurrency_assoc.thy#L41) restricts a merge to branches that satisfy a guard `G`:
+For such merges we ask for `AssocMerge` only on nondivergent observations, and for
+nondivergent operands in return. [`merge_guard`](../../deps/UTP/utp_concurrency_assoc.thy#L41) restricts a merge to branches that satisfy a guard `G`:
 
 ```isabelle
 merge_guard G M (x,p,q,z) = G(x,p) ∧ G(x,q) ∧ M(x,p,q,z)
@@ -102,7 +101,7 @@ merge_guard G M (x,p,q,z) = G(x,p) ∧ G(x,q) ∧ M(x,p,q,z)
 - `M` preserves `G`: guarded branches merge to a guarded output;
 - every observation of `P`, `Q` and `R` satisfies `G`.
 
-Each model guide states the instance for that model's nondivergence guard:
+Each model guide instantiates the guard with nondivergence:
 
 - [D](D.md#symmetry-and-associativity):
   [`par_by_merge_assoc_NDD`](../../deps/UTP-Designs/utp_des_nd.thy#L72);
@@ -113,4 +112,4 @@ Each model guide states the instance for that model's nondivergence guard:
   laws for a `Functional` `j` off A2.
 
 RD and RAD also have laws for normal operands, which may diverge (`NRD`, the
-reactive analogue of H3); see [RD](RD.md#the-lifted-merge).
+reactive analogue of H3); see [RD](RD.md#symmetry-and-associativity).

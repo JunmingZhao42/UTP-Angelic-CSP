@@ -10,9 +10,9 @@ Source files:
 
 [Shared notation](README.md#shared-notation).
 
-We lift a state merge `j` to a design merge to obtain `P ∥D[j] Q`, and give each
-law for any design merge `M`, with its instance for `∥D[j]`. The mapping laws to AD
-are in [AD](AD.md#correspondence-with-designs).
+We lift a state merge `j` to obtain `P ∥D[j] Q`. Each law is given for any design
+merge `M`, with its instance for `∥D[j]`. The mapping laws to AD are in
+[AD](AD.md#correspondence-with-designs).
 
 - [Merge conditions](#merge-conditions)
 - [The lifted merge](#the-lifted-merge)
@@ -21,8 +21,6 @@ are in [AD](AD.md#correspondence-with-designs).
 - [Zero laws](#zero-laws)
 
 ## Merge conditions
-
-Each design healthiness condition has a merge counterpart:
 
 ```isabelle
 H1m M = M ∨ ¬ok
@@ -38,23 +36,18 @@ NDDm M = M ∧ (ok ∧ okL ∧ okR ⟶ ok')
   require nontermination.
 - [`H3m`](../../deps/UTP-Designs/utp_des_parallel_laws.thy#L23): any output is allowed
   after a divergence.
-- [`NDDm`](../../deps/UTP-Designs/utp_des_nd.thy#L26): the merge result terminates if
-  both branches terminate.
+- [`NDDm`](../../deps/UTP-Designs/utp_des_nd.thy#L26): the result terminates if both
+  branches terminate.
 
-All five conditions are idempotent and monotone.
-
-The four core conditions `H1m`, `H2m`, `H3m` and `HDm` commute pairwise
-without premises, so their application order does not matter
+All five are idempotent and monotone. `H1m`, `H2m`, `H3m` and `HDm` commute
+pairwise without premises
 ([`H1m_H2m_commute`](../../deps/UTP-Designs/utp_des_parallel_laws.thy#L29),
-[remaining commutation laws](../../deps/UTP-Designs/utp_des_parallel_laws.thy#L78)).
-This does not extend to `NDDm`: from the definitions, `NDDm` does not commute
-with `H2m`, `H3m` or `HDm` in general; these negative results are not installed
-as Isabelle lemmas.
+[remaining commutation laws](../../deps/UTP-Designs/utp_des_parallel_laws.thy#L78));
+`NDDm` does not commute with `H2m`, `H3m` or `HDm` in general.
 
 ## The lifted merge
 
-We lift `j` by conjoining the branch flags, then close the result under `HDm`
-and `H3m`:
+We conjoin the branch flags, then close under `HDm` and `H3m`:
 
 ```isabelle
 merge_des_raw j ((ok,s),(okL,sL),(okR,sR),(ok',s')) =
@@ -65,9 +58,8 @@ merge_des j ≡ H3m (HDm (merge_des_raw j))
 P ∥D[j] Q ≡ P ∥[merge_des j] Q
 ```
 
-[`merge_des_expand`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L47) unfolds
-`merge_des j`: once a branch diverges, any output is allowed, but a merged state must
-still exist.
+[`merge_des_expand`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L47): after a
+divergence any output is allowed, but a merged state must still exist.
 
 ```isabelle
 merge_des j ((ok,s),(okL,sL),(okR,sR),(ok',s')) ↔
@@ -76,9 +68,7 @@ merge_des j ((ok,s),(okL,sL),(okR,sR),(ok',s')) ↔
 
 ## Closure
 
-Each closure rule holds for any `M` that satisfies its merge premises. For every
-`j`, `merge_des j` satisfies each merge premise, which gives the closure law for
-`∥D[j]`:
+For every `j`, `merge_des j` meets the merge premises:
 
 | `P ∥[M] Q` is | Operand premises | Merge premises | Lemma | `merge_des j` | `P ∥D[j] Q` |
 | --- | --- | --- | --- | --- | --- |
@@ -87,7 +77,7 @@ Each closure rule holds for any `M` that satisfies its merge premises. For every
 | `H3` | - | `H3m` | [`H3_par_by_merge`](../../deps/UTP-Designs/utp_des_parallel_laws.thy#L219) | [`merge_des_is_H3m`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L81) | [`des_par_H3_closure`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L166) |
 | `H` | Both `H1` | `HDm` | [`H_par_by_merge`](../../deps/UTP-Designs/utp_des_parallel_laws.thy#L225) | [`merge_des_is_HDm`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L71) | [`des_par_H_closure`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L161) |
 
-`∥D[j]` also preserves normality, by the `H1` and `H3` rows:
+By the `H1` and `H3` rows, `∥D[j]` also preserves normality:
 
 | Result of `P ∥D[j] Q` | Operand premises | Lemma |
 | --- | --- | --- |
@@ -95,16 +85,16 @@ Each closure rule holds for any `M` that satisfies its merge premises. For every
 
 ## Symmetry and associativity
 
-With premises on `j`, the lifted merge has these properties:
-
 | Property of `merge_des j` | Premises on `j` | Lemma |
 | --- | --- | --- |
 | `NDDm` | - | [`merge_des_NDDm`](../../deps/UTP-Designs/utp_des_nd.thy#L88) |
 | `SymMerge` | `SymMerge` | [`merge_des_SymMerge`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L89) |
 | `AssocMerge` | `AssocMerge`, `mergeable` | [`merge_des_AssocMerge`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L108) |
 
-Each law holds for any `M` with the merge premises, and for `∥D[j]` with the
-premises on `j`:
+`G_D` is the nondivergence guard `λx z. ok x ⟶ ok z`, written inline in
+`par_by_merge_assoc_NDD`. `NDD` operands satisfy `G_D`, and `NDDm` makes the merge
+preserve `G_D`, so the `NDD` row instantiates
+[`par_by_merge_assoc_guard`](Generic.md#associativity-on-nondivergent-operands).
 
 | Law for $P \parallel_M Q$ | Operand premises | Merge premises | Lemma | Premises on `j` | `P ∥D[j] Q` |
 | --- | --- | --- | --- | --- | --- |
@@ -112,13 +102,9 @@ premises on `j`:
 | $(P \parallel_M Q) \parallel_M R =$<br>$P \parallel_M (Q \parallel_M R)$ | - | `M is SymMerge`, `AssocMerge M` | [`par_by_merge_assoc`](../../deps/UTP/utp_concurrency_assoc.thy#L30) | `SymMerge`, `AssocMerge`, `mergeable` | [`des_par_assoc`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L215) |
 | $(P \parallel_M Q) \parallel_M R =$<br>$P \parallel_M (Q \parallel_M R)$ | All `NDD` | `M is SymMerge`, `M is NDDm`, `AssocMerge (merge_guard G_D M)` | [`par_by_merge_assoc_NDD`](../../deps/UTP-Designs/utp_des_nd.thy#L72) | `SymMerge`, `AssocMerge` | [`des_par_assoc_nd`](../../deps/UTP-Designs/utp_des_nd.thy#L100) |
 
-The `NDD` associativity row instantiates
-[`par_by_merge_assoc_guard`](Generic.md#associativity-on-nondivergent-operands) with the
-nondivergence guard `λx z. ok x ⟶ ok z`, written inline in the lemma; this guide
-calls the guard `G_D`. `NDD` operands satisfy `G_D`, and `NDDm` makes the merge
-preserve `G_D`.
-
 ## Zero laws
+
+Chaos is `true`, Miracle is `¬ok`, and `H4` means `P ;; true = true`.
 
 | Law for $P \parallel_M Q$ | Operand premises | Merge premises | Lemma | Premises on `j` | `P ∥D[j] Q` |
 | --- | --- | --- | --- | --- | --- |
@@ -130,5 +116,3 @@ For `∥D[j]`, Chaos is also idempotent:
 | Law | Operand premises | Premises on `j` | Lemma |
 | --- | --- | --- | --- |
 | $\mathit{Chaos} \parallel_{D[j]} \mathit{Chaos} = \mathit{Chaos}$ | - | `∀s. ∃sL sR u. j(s,sL,sR,u)` | [`des_par_chaos_chaos`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L178) |
-
-Chaos is `true`, Miracle is `¬ok`, and `H4` means `P ;; true = true`.

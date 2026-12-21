@@ -14,8 +14,8 @@ Source files, in import order:
 [Shared notation](README.md#shared-notation).
 
 AD branches and outputs carry choice sets `acL, acR, ac'` instead of single
-states. We lift a state merge `j` through choice sets to obtain `P ∥AD[j] Q`,
-and give each law for any AD merge `M`, with its instance for `∥AD[j]`.
+states. We lift a state merge `j` through choice sets to obtain `P ∥AD[j] Q`.
+Each law is given for any AD merge `M`, with its instance for `∥AD[j]`.
 [Canonicity](Canonicity.md) compares this lift with other merges on choice sets.
 
 - [Angelic design parallel](#angelic-design-parallel)
@@ -29,10 +29,9 @@ and give each law for any AD merge `M`, with its instance for `∥AD[j]`.
 
 ## Merge conditions
 
-AD merges reuse the [design merge conditions](D.md#merge-conditions)
-`H1m`, `H2m`, `H3m` and `HDm` unchanged, since these allow the branch and output
-alphabets to differ from the prior. AD adds a merge condition for each AD
-healthiness condition, with `m` the merge input `((ok,s),(okL,acL),(okR,acR))`:
+AD reuses the [design merge conditions](D.md#merge-conditions) `H1m`, `H2m`,
+`H3m` and `HDm`, which allow the branch and output alphabets to differ from the
+prior, and adds one merge condition per AD healthiness condition:
 
 ```isabelle
 A0m M ≡ M ∧ (ok ∧ ac' = {} ⟶ M[false/ok'])
@@ -44,21 +43,17 @@ A2m M ≡ (((∃sL. acL = {sL}) ∧ (∃sR. acR = {sR})) ∨ M) ∧
 PBMHm M ≡ PBMH_ades (M ∧ ac' ≠ {})
 ```
 
-- `A2m` is the merge condition for A2 closure. An A2 operand's choice sets are
-  decided by the empty set and the singletons
-  ([`A2_obs`](../../angelic-designs/utp_ades_a2.thy#L151)):
-  ```isabelle
-  P ⟷ P[{}/ac'] ∨ (∃a ∈ ac'. P[{a}/ac'])
-  ```
+`A2m` is the merge condition for A2 closure. An A2 operand is decided by its
+empty and singleton choice sets, `P ⟷ P[{}/ac'] ∨ (∃a ∈ ac'. P[{a}/ac'])`
+([`A2_obs`](../../angelic-designs/utp_ades_a2.thy#L151)). `M is A2m` when:
 
-- `M is A2m` when:
-  - on singleton branches, the output is A2:
+- on singleton branches the output is A2:
   `M({a},{b},Z) ⟷ M({a},{b},{}) ∨ (∃z ∈ Z. M({a},{b},{z}))`;
-  - larger branches reduce to singletons: `M(X,Y,Z) ⟹ M({a},{b},Z)` for all `a ∈ X`
+- larger branches reduce to singletons: `M(X,Y,Z) ⟹ M({a},{b},Z)` for all `a ∈ X`
   and `b ∈ Y`, with any `a` when `X = {}` and any `b` when `Y = {}`.
 
-The AD merge conditions `A0m`, `A1m`, `ADm`, `A2m` and `PBMHm` are idempotent and
-monotone. The proved commutation laws with D's merge conditions are:
+All five AD conditions are idempotent and monotone, and commute with D's
+conditions as follows:
 
 | Condition | Commutes with |
 | --- | --- |
@@ -71,10 +66,9 @@ commute with `H2m`, `H3m` or `HDm`.
 
 ## The lifted merge
 
-We lift a design merge `M` through choice sets with
-[`ac'_lift_merge`](../../angelic-designs/utp_ades_parallel_choice_lift.thy#L17): both
-branch sets must be nonempty, and every pair of branch states from `acL` and `acR`
-must have a merged state in `ac'`:
+[`ac'_lift_merge`](../../angelic-designs/utp_ades_parallel_choice_lift.thy#L17) lifts a
+design merge `M` through choice sets: both branch sets are nonempty, and every
+pair of branch states has a merged state in `ac'`:
 
 ```isabelle
 ac'_lift_merge M ((ok,s),(okL,acL),(okR,acR),(ok',ac')) =
@@ -82,8 +76,8 @@ ac'_lift_merge M ((ok,s),(okL,acL),(okR,acR),(ok',ac')) =
   (∀sL ∈ acL. ∀sR ∈ acR. ∃s' ∈ ac'. M((ok,s),(okL,sL),(okR,sR),(ok',s')))
 ```
 
-The lifted merge applies this lift to the raw design merge
-[`merge_des_raw`](D.md#the-lifted-merge) of `j`, then applies `H1m` and `H3m`:
+We lift the raw design merge [`merge_des_raw`](D.md#the-lifted-merge) of `j`, then
+apply `H1m` and `H3m`:
 
 ```isabelle
 merge_ades ≡ H3m ∘ H1m ∘ ac'_lift_merge ∘ merge_des_raw
@@ -91,10 +85,9 @@ merge_ades ≡ H3m ∘ H1m ∘ ac'_lift_merge ∘ merge_des_raw
 P ∥AD[j] Q ≡ P ∥[merge_ades j] Q
 ```
 
-[`merge_ades_obs`](../../angelic-designs/utp_ades_parallel_lifted_merge.thy#L25) unfolds `merge_ades j`. After start:
-
-- the branch sets are nonempty, and every pair of branch states can merge;
-- if both branches terminate, so does the output, with a witness in `ac'`.
+[`merge_ades_obs`](../../angelic-designs/utp_ades_parallel_lifted_merge.thy#L25): after start, the branch sets are nonempty and every pair
+of branch states can merge; if both branches terminate, so does the output, with
+a witness in `ac'`.
 
 ```isabelle
 merge_ades j ((ok,s),(okL,acL),(okR,acR),(ok',ac')) ↔
@@ -104,9 +97,7 @@ merge_ades j ((ok,s),(okL,acL),(okR,acR),(ok',ac')) ↔
 
 ## Closure
 
-Each closure rule holds for any `M` that satisfies its merge premises. For every
-`j`, `merge_ades j` satisfies each merge premise, which gives the closure law for
-`∥AD[j]`:
+For every `j`, `merge_ades j` meets the merge premises:
 
 | `P ∥[M] Q` is | Operand premises | Merge premises | Lemma | `merge_ades j` | `P ∥AD[j] Q` |
 | --- | --- | --- | --- | --- | --- |
@@ -123,10 +114,9 @@ images: `P ∥AD[j] Q = A P ∥AD[j] A Q` ([`ades_par_normalise_A`](../../angeli
 
 ## Monotonicity and choice
 
-Demonic choice `⊓AD` is disjunction and angelic choice `⊔AD` is conjunction, so the
-[generic laws](Generic.md#parallel-operator) give the laws below for any `M`. The
-last column gives each law for `∥AD[j]`. These `∥AD[j]` laws, and those of the next
-two sections, hold off A2, for operands with angelic choice, unless a row lists `A2`.
+`⊓AD` is `∨` and `⊔AD` is `∧`, so the [generic laws](Generic.md#parallel-operator)
+apply. Here and in the next two sections, the `∥AD[j]` laws hold off A2 unless a
+row lists `A2`.
 
 | Property | Law for $P \parallel_M Q$ | Lemma | `P ∥AD[j] Q` |
 | --- | --- | --- | --- |
@@ -136,37 +126,33 @@ two sections, hold off A2, for operands with angelic choice, unless a row lists 
 | Subdistributes over `⊔AD` | $(P \parallel_M Q) \sqcup_{AD} (P \parallel_M R) \sqsubseteq$<br>$P \parallel_M (Q \sqcup_{AD} R)$ | [`ades_par_by_merge_angelic_subdistl`](../../angelic-designs/utp_ades_parallel_laws.thy#L140) | [`ades_par_angelic_subdistl`](../../angelic-designs/utp_ades_parallel_algebra.thy#L25) |
 | Subdistributes over `⊔AD` | $(P \parallel_M R) \sqcup_{AD} (Q \parallel_M R) \sqsubseteq$<br>$(P \sqcup_{AD} Q) \parallel_M R$ | [`ades_par_by_merge_angelic_subdistr`](../../angelic-designs/utp_ades_parallel_laws.thy#L146) | [`ades_par_angelic_subdistr`](../../angelic-designs/utp_ades_parallel_algebra.thy#L30) |
 
-For `∥AD[j]`, the subdistributions become equalities under extra premises:
+For `∥AD[j]`, the subdistributions become equalities for nondivergent (`NDAD`)
+operands when one operand is intersection-closed: an operand `R` is
+intersection-closed when `R(True,s,True,Y)` and `R(True,s,True,Y')` imply `R(True,s,True,Y ∩ Y')`.
 
 | Property | Law | Operand premises | Lemma |
 | --- | --- | --- | --- |
 | Distributes over `⊔AD` | $(P \parallel_{AD[j]} R) \sqcup_{AD} (Q \parallel_{AD[j]} R) =$<br>$(P \sqcup_{AD} Q) \parallel_{AD[j]} R$ | `P`, `Q` both `A`; all `NDAD`; `R` intersection-closed | [`ades_par_angelic_distr`](../../angelic-designs/utp_ades_parallel_algebra.thy#L39) |
 | Distributes over `⊔AD` | $(P \parallel_{AD[j]} Q) \sqcup_{AD} (P \parallel_{AD[j]} R) =$<br>$P \parallel_{AD[j]} (Q \sqcup_{AD} R)$ | `Q`, `R` both `A`; all `NDAD`; `P` intersection-closed | [`ades_par_angelic_distl`](../../angelic-designs/utp_ades_parallel_algebra.thy#L97) |
 
-The equalities need nondivergent operands (`NDAD`). On the left, `P` may diverge
-in `P ∥AD[j] R`, which leaves that output unconstrained, so `Q ∥AD[j] R` alone
-decides the left side. On the right, `P ⊔AD Q` diverges only when both `P` and `Q`
-do, so the terminating offers of `P` still constrain the result.
+Without `NDAD` the equalities can fail. If `P` diverges, `P ∥AD[j] R` is
+unconstrained, so `Q ∥AD[j] R` alone decides the left side; but `P ⊔AD Q` diverges
+only when both `P` and `Q` do, so the terminating offers of `P` still constrain the
+right side.
 
 ## Symmetry and associativity
 
-For any `M`, the [generic laws](Generic.md#parallel-operator) give symmetry from
-`SymMerge` ([`par_by_merge_comm`](../../deps/UTP/utp_concurrency.thy#L414)), and
-associativity from `SymMerge` and `AssocMerge`
-([`par_by_merge_assoc`](../../deps/UTP/utp_concurrency_assoc.thy#L30)) or, on
-nondivergent operands, from `AssocMerge` of the guarded merge
-([`par_by_merge_assoc_guard`](../../deps/UTP/utp_concurrency_assoc.thy#L75)). With
-premises on `j`, the lifted merge has these properties.
-[`Functional`](../../deps/UTP/utp_rel.thy#L264) means `j` is deterministic: for each prior state and pair of
-branch states, `j` gives at most one merged state.
+Symmetry follows from `SymMerge` ([`par_by_merge_comm`](../../deps/UTP/utp_concurrency.thy#L414)), and associativity from
+`SymMerge` and `AssocMerge` ([`par_by_merge_assoc`](../../deps/UTP/utp_concurrency_assoc.thy#L30)) or, on nondivergent operands,
+from `AssocMerge` of the guarded merge ([`par_by_merge_assoc_guard`](../../deps/UTP/utp_concurrency_assoc.thy#L75)).
+[`Functional`](../../deps/UTP/utp_rel.thy#L264) means `j` is deterministic: at most one merged state for each
+prior state and pair of branch states.
 
 | Property of `merge_ades j` | Premises on `j` | Lemma |
 | --- | --- | --- |
 | `SymMerge` | `SymMerge` | [`merge_ades_SymMerge`](../../angelic-designs/utp_ades_parallel_lifted_merge.thy#L90) |
 | `AssocMerge` | `Functional`, `mergeable`, `AssocMerge` | [`merge_ades_AssocMerge`](../../angelic-designs/utp_ades_parallel_lifted_merge.thy#L100) |
 | `AssocMerge` on nondivergent branches | `Functional`, `AssocMerge` | [`merge_ades_guard_AssocMerge`](../../angelic-designs/utp_ades_parallel_lifted_merge.thy#L161) |
-
-So `∥AD[j]` is symmetric and associative:
 
 | Law | Operand premises | Premises on `j` | Lemma |
 | --- | --- | --- | --- |
@@ -176,9 +162,9 @@ So `∥AD[j]` is symmetric and associative:
 | $(P \parallel_{AD[j]} Q) \parallel_{AD[j]} R =$<br>$P \parallel_{AD[j]} (Q \parallel_{AD[j]} R)$ | All `H1`, `A2` | `SymMerge`, `AssocMerge`, `mergeable` | [`ades_par_assoc`](../../angelic-designs/utp_ades_parallel_algebra.thy#L308) |
 | $(P \parallel_{AD[j]} Q) \parallel_{AD[j]} R =$<br>$P \parallel_{AD[j]} (Q \parallel_{AD[j]} R)$ | All `H1`, `A2`, `NDAD` | `SymMerge`, `AssocMerge` | [`ades_par_assoc_nd`](../../angelic-designs/utp_ades_parallel_algebra.thy#L325) |
 
-On A2 operands, associativity needs no `Functional` premise, so `j` may be
-nondeterministic. These laws, `ades_par_assoc` and `ades_par_assoc_nd`, transfer
-from D through `ac2p` ([Correspondence with Designs](#correspondence-with-designs)).
+On A2 operands `j` may be nondeterministic: `ades_par_assoc` and
+`ades_par_assoc_nd` transfer from D through `ac2p`
+([Correspondence with Designs](#correspondence-with-designs)).
 
 ## Zero and unit laws
 
@@ -190,30 +176,23 @@ from D through `ac2p` ([Correspondence with Designs](#correspondence-with-design
 
 ## Correspondence with Designs
 
-For a Design merge `M`, let `AM` be its AD lift:
-
-```isabelle
-AM = (H3m ∘ H1m ∘ ac'_lift_merge) M
-```
-
-For any Design merge `M` that is `HDm` and `H3m`:
+For a Design merge `M` that is `HDm` and `H3m`, let
+`AM = (H3m ∘ H1m ∘ ac'_lift_merge) M` be its AD lift:
 
 | Equality | Operand premises | Lemma | `P ∥AD[j] Q` |
 | --- | --- | --- | --- |
 | `P ∥[AM] Q =`<br>`d2ac (ac2p P ∥[M] ac2p Q)` | Both `A`, `A2` | [`ades_par_by_merge_d2ac_ac2p`](../../angelic-designs/utp_ades_parallel_choice_lift.thy#L222) | [`ades_par_d2ac_ac2p`](../../angelic-designs/utp_ades_parallel_operator.thy#L101) |
 | `ac2p (P ∥[AM] Q) =`<br>`ac2p P ∥[M] ac2p Q` | Both `A`, `A2` | [`ades_par_by_merge_ac2p`](../../angelic-designs/utp_ades_parallel_choice_lift.thy#L339) | [`ades_par_ac2p`](../../angelic-designs/utp_ades_parallel_operator.thy#L114) |
 
-The last column takes `M = merge_des j`, since
-`merge_ades j = H3m (H1m (ac'_lift_merge (merge_des j)))`
+The last column takes `M = merge_des j`, where `merge_ades j = AM`
 ([`merge_ades_design_lift`](../../angelic-designs/utp_ades_parallel_lifted_merge.thy#L36)). For `H` operands, whose `d2ac` images are `A` and
-`A2`, this gives:
+`A2`:
 
 | Equality | Operand premises | Lemma |
 | --- | --- | --- |
 | `d2ac D ∥AD[j] d2ac E =`<br>`d2ac (D ∥D[j] E)` | `D, E` both `H` | [`ades_par_d2ac`](../../angelic-designs/utp_ades_parallel_operator.thy#L122) |
 | `D ∥D[j] E =`<br>`ac2p (d2ac D ∥AD[j] d2ac E)` | `D, E` both `H` | [`ades_par_ac2p_d2ac`](../../angelic-designs/utp_ades_parallel_operator.thy#L120) |
 
-The A2 associativity laws in [Symmetry and associativity](#symmetry-and-associativity)
-transfer [`des_par_assoc`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L215) and [`des_par_assoc_nd`](../../deps/UTP-Designs/utp_des_nd.thy#L100) through
-[`ades_lift_par_assoc_transfer`](../../angelic-designs/utp_ades_parallel_algebra.thy#L248): for `A`, `A2` operands, AD associativity
-follows from D associativity of their `ac2p` images.
+The A2 associativity laws transfer [`des_par_assoc`](../../deps/UTP-Designs/utp_des_parallel_lift.thy#L215) and [`des_par_assoc_nd`](../../deps/UTP-Designs/utp_des_nd.thy#L100)
+through [`ades_lift_par_assoc_transfer`](../../angelic-designs/utp_ades_parallel_algebra.thy#L248): for `A`, `A2` operands, AD
+associativity follows from D associativity of the `ac2p` images.
