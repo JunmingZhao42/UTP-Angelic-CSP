@@ -23,6 +23,7 @@ generated/
 # Local research and presentation material
 /audits/
 slides/
+/docs/fm-paper/
 
 # Temporary files and logs
 tmp/
