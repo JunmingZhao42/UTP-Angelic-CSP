@@ -8,9 +8,11 @@ correspondence outside A2 remains open.
 This file lists open work only. Finished work is in the commit history and the
 guides; [docs/reviews](docs/reviews/README.md) lists the milestones.
 
-**Current focus: AD and RAD laws off A2** (operands with angelic choice). The
-D/AD, ordinary RD/RAD and AP constructions, closure, correspondence and scoped
-associativity are installed; see the [parallel guides](docs/parallel/README.md).
+**Current focus: the paper.** Research on AD and RAD laws off A2 (operands with
+angelic choice) is paused. The open mechanisation work the paper needs is
+installing the [probe results](docs/reviews/README.md) and the duality between
+the choice-set lift and the
+[refinement-calculus product](docs/parallel/related-work.md#the-refinement-calculus-product).
 
 ## Route and proof obligations
 
@@ -52,7 +54,7 @@ generic criterion is available, keep the specialised theorem and record the gap.
 | 5c | Complete | Commutativity, scoped associativity, and Chaos and Miracle laws proved. |
 | 5d | Optional research | Transfer a broader Stage 4 associativity result if one is pursued. |
 | 6 | Complete | AP parallel defined directly on AP processes, with closure, RAD comparison and associativity. |
-| Off A2 | Active | AD and RAD laws for operands with angelic choice. |
+| Off A2 | Paused | AD and RAD laws for operands with angelic choice. |
 
 For each mechanisation stage, complete a clean build and update `docs/parallel`.
 Checkboxes track work, not conjectured truth. The
