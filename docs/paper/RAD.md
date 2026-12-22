@@ -25,7 +25,7 @@ AD’s inner state gains waiting, trace and refusal observations. General result
 | <a id="d30"></a>**D30** / D111 | Reactive identity | — | [`II_Rac`](../../reactive-angelic-designs/utp_rad_trace.thy#L481) |
 | <a id="d31"></a>**D31** / D112 | RA3 waiting behaviour | — | [`RA3`](../../reactive-angelic-designs/utp_rad_healthy.thy#L217) |
 | <a id="d32"></a>**D32** / D113 | Combined reactive healthiness | — | [`RA`](../../reactive-angelic-designs/utp_rad_healthy.thy#L299) |
-| <a id="ex11"></a>**Ex11** | RA1 and PBMH disagree on empty choices | — | [`RA1_PBMH_ades_ac_empty_example`](../../reactive-angelic-designs/utp_rad_examples.thy#L39) |
+| <a id="ex11"></a>**Ex11** | RA1 and PBMH disagree on empty choices | — | [`RA1_PBMH_ades_ac_empty_example`](../../reactive-angelic-designs/utp_rad_examples.thy#L39), [`RA1_PBMH_ades_not_commute`](../../reactive-angelic-designs/utp_rad_examples.thy#L34) |
 
 <details>
 <summary>Supplementary results</summary>

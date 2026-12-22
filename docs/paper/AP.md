@@ -90,7 +90,7 @@ AP keeps the [RAD alphabet and trace conventions](RAD.md#alphabet-and-notation),
 <details>
 <summary>Supplementary results</summary>
 
-[`AP_RAD_galois`](../../angelic-processes/utp_ap_rad.thy#L201) relates AP and RAD carriers.
+[`AP_RAD_galois`](../../angelic-processes/utp_ap_rad.thy#L201) relates AP and RAD carriers. [`ap_from_RD`](../../angelic-processes/utp_ap_rad.thy#L277) maps ordinary reactive designs to AP: if `P` is RD, then `H1 (p2ac P)` is AP.
 
 </details>
 

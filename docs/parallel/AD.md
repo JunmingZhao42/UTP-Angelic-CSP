@@ -55,11 +55,12 @@ empty and singleton choice sets, `P ⟷ P[{}/ac'] ∨ (∃a ∈ ac'. P[{a}/ac'])
 All five AD conditions are idempotent and monotone, and commute with D's
 conditions as follows:
 
-| Condition | Commutes with |
-| --- | --- |
-| `H1m` | `A0m`, `A1m`, `A2m` |
-| `H2m` | `A0m`, `A1m`, `PBMHm` |
-| `H3m`, `HDm` | `A0m`, `A1m` |
+| Condition | Commutes with | Isabelle |
+| --- | --- | --- |
+| `H1m` | `A0m`, `A1m`, `A2m` | [`H1m_AD_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L214), [`H1m_A2m_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L219) |
+| `H2m` | `A0m`, `A1m`, `PBMHm` | [`H2m_A0m_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L239), [`H2m_A1m_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L243), [`PBMHm_H2m_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L260) |
+| `H3m` | `A0m`, `A1m` | [`H3m_A0m_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L247), [`H3m_A1m_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L251) |
+| `HDm` | `A0m`, `A1m` | [`HDm_angelic_commute`](../../angelic-designs/utp_ades_parallel_merge.thy#L255) |
 
 `A0m`, `A1m` and `A2m` do not commute pairwise in general, and `A2m` does not
 commute with `H2m`, `H3m` or `HDm`.

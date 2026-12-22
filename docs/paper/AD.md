@@ -143,7 +143,7 @@ The mapping proofs use typed records, lenses and substitution for the general al
 | [`utp_ades_pbmh`](../../angelic-designs/utp_ades_pbmh.thy) | PBMH laws, its commutation with H1 and H2, and angelic sequential composition. |
 | [`utp_ades_healthy`](../../angelic-designs/utp_ades_healthy.thy) | A0, A1 and A: design forms, closure and identity laws. |
 | [`utp_ades_a2`](../../angelic-designs/utp_ades_a2.thy) | A2, A3, normal angelic designs and support laws. |
-| [`utp_ades_nd`](../../angelic-designs/utp_ades_nd.thy) | Non-divergent angelic designs (NDAD). |
+| [`utp_ades_nd`](../../angelic-designs/utp_ades_nd.thy) | Non-divergent angelic designs (NDAD). For A0 designs, [`NDAD_healthy_iff`](../../angelic-designs/utp_ades_nd.thy#L80) shows that NDAD holds exactly when the precondition is `true`. |
 | [`utp_ades_designs`](../../angelic-designs/utp_ades_designs.thy) | Mappings, round trips and counterexamples. |
 
 <details>
