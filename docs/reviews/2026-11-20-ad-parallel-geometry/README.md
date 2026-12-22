@@ -42,7 +42,12 @@ component and the right branch's second. "No angelic choice" is
 ([`ad_of_A2`](ad/AD_Geometry_Laws.thy#L83)); "no demonic choice" is
 [`angf`](ad/AD_Geometry_Laws.thy#L38), one least offered set. The blind product
 [`blindfd`](ad/AD_Geometry_Laws.thy#L25) is the blocker of the product of
-blockers; the repo has no operator for it.
+blockers; the repo has no operator for the blind product.
+
+The blind product is not only a hypothetical alternative. The blind product is
+the product of predicate transformers of Naumann, Martin, Back and Butler, taken
+on guaranteed postconditions. This identification is a hand calculation; see
+[the refinement-calculus product](../../parallel/related-work.md#the-refinement-calculus-product).
 
 ## Results with a total merge (frame-disjoint)
 
