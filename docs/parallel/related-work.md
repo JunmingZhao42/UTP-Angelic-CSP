@@ -126,8 +126,106 @@ A comparison therefore has to specify its equivalence; see also
 Abort taking priority over Miracle is therefore a possible semantic choice.
 It is not obtained by changing only the merge in the current operator.
 
+## Multirelations
+
+At a fixed prior, an AD is an up-closed family of choice sets
+([PBMH](../paper/AD.md#d15)), which is an up-closed binary multirelation. The
+multirelation literature has an operator called parallel composition. That
+operator is not a parallel by merge.
+
+- Furusawa and Struth,
+  [*Concurrent Dynamic Algebra*, §2](https://arxiv.org/pdf/1407.5819#page=5),
+  follow Peleg: `R ∥ S = {(a, A ∪ B) | (a,A) ∈ R ∧ (a,B) ∈ S}`. Peleg's parallel
+  joins one output set of each operand. The definition has no state merge, and
+  the paper leaves synchronisation and communication out of scope.
+- Furusawa and Struth,
+  [*Taming Multirelations*, Corollary 15.3](https://arxiv.org/pdf/1501.05147#page=31),
+  show `R ∥ S = R ∩ S` on up-closed multirelations, a result the paper credits to
+  Rewitzky and Brink. In AD, intersection is angelic choice
+  ([`angelic_rel_angelic`](../../angelic-designs/utp_ades_ops.thy#L50)). On AD
+  families, Peleg's parallel is therefore `P ⊔AD Q`, not `P ∥AD[j] Q`.
+- Both papers read the two choices dually to AD. In those papers the choice
+  inside an output set is external and the choice between pairs is internal. In
+  AD the demon chooses the set and the angel chooses inside the set.
+- Both papers are mechanised in Isabelle/HOL (AFP entry *Binary Multirelations*).
+  A mechanisation of multirelations therefore predates this repository; the
+  angelic UTP theories are a different object.
+
+## The refinement-calculus product
+
+Back and Butler,
+[*Applications of Summation and Product Operators in the Refinement Calculus*](https://www.brics.dk/NS/94/6/NWPT6/BB/NWPT6-BB/NWPT6-BB.html)
+(NWPT 1994, the workshop version of the MPC 1995 paper), study a product of
+predicate transformers due to Naumann and Martin. The product (Definition 6)
+combines two statements with a common source; the fusion (Definition 8) combines
+two statements with a common source and target:
+
+```text
+(S1 ⊗ S2) q = ∃q1 q2. q1 × q2 ≤ q ∧ S1 q1 ∧ S2 q2
+(S1 ⊙ S2) q = ∃q1 q2. q1 ∧ q2 ≤ q ∧ S1 q1 ∧ S2 q2
+```
+
+The product models simultaneous execution on separate state components and
+agrees with assignments, `⟨f1⟩ ⊗ ⟨f2⟩ = ⟨f1 ⊗ f2⟩` (Theorem 16). The fusion makes
+both statements agree on one final state.
+
+The product is not the [choice-set lift](Canonicity.md#the-shared-lift); the
+product is the dual of the lift. `S q` holds where the angel of `S` can guarantee
+`q`, so the product pairs sets that each angel guarantees alone: each angel
+commits before the demon of the other branch moves. The lift pairs the sets that
+the two demons offer, so the angels choose after both demons. For the
+frame-disjoint merge of the
+[geometry review](../reviews/2026-11-20-ad-parallel-geometry/README.md):
+
+- The product is the blind product
+  [`blindfd`](../reviews/2026-11-20-ad-parallel-geometry/ad/AD_Geometry_Laws.thy#L25),
+  the lift taken on guaranteed postconditions. This identification is a hand
+  calculation from the two definitions.
+- The product and the lift agree when neither operand has angelic choice
+  ([`blind_eq_par_a2`](../reviews/2026-11-20-ad-parallel-geometry/ad/AD_Geometry_Laws.thy#L364)).
+- In general both sequential orders refine the blind product
+  ([`blind_fref_seq_LR`](../reviews/2026-11-20-ad-parallel-geometry/ad/AD_Geometry_Laws.thy#L167)),
+  and the lift refines both sequential orders
+  ([`par_refines_seq_LR`](../reviews/2026-11-20-ad-parallel-geometry/ad/AD_Geometry_Probe.thy#L261)).
+- The product and the lift differ. Take an angelic choice of `x1` in one branch
+  and a demonic choice of `x2` in the other. The lift guarantees `x1 = x2`
+  ([`probe_par_clairvoyant`](../reviews/2026-11-20-ad-parallel-geometry/ad/AD_Geometry_Probe.thy#L125));
+  the product does not, by a hand calculation: the demonic branch guarantees
+  only sets containing both values, so no rectangle inside `x1 = x2` is
+  guaranteed.
+
+Other differences from the installed operators:
+
+- The paper has two fixed ways of combining final states, pairing (product) and
+  equality (fusion), and no merge parameter. Theorem 12 expresses the product as
+  a fusion of statements lifted to the product space.
+- `S ⊗ abort = abort` (§5.1), so abort has priority over magic. Miracle absorbs
+  Chaos in the installed laws above.
+- The derived product is associative up to rearranging state components, for
+  all statements (§5.4). The lift needs a `Functional`, `mergeable` merge for all
+  AD operands
+  ([`ades_par_assoc_det`](../../angelic-designs/utp_ades_parallel_algebra.thy#L351)).
+- For synchronised actions of action systems the paper guards the product,
+  `A1 ∥ A2 = [gd A1 × gd A2] ; (A1 × A2)` (§5.1).
+
+The workshop version omits proofs and states no law for the product over choice
+or sequential composition. Those laws, and whether the dual of the product
+appears, remain to be checked in the
+[MPC 1995](https://doi.org/10.1007/3-540-60117-1_8) and
+[Acta Informatica 1998](https://doi.org/10.1007/s002360050148) versions.
+
+## Not yet read
+
+- Peleg, *Communication in Concurrent Dynamic Logic* (JCSS 35, 1987), which adds
+  synchronisation to concurrent dynamic logic.
+- Van Benthem, Ghosh and Liu, *Modelling Simultaneous Games in Dynamic Logic*
+  (Synthese 165, 2008).
+
 ## Evidence boundary
 
+The multirelation sources were read on 22 December 2026 from the arXiv versions.
+Back and Butler was read on the same day in the 1994 workshop version; the
+MPC 1995 and Acta Informatica 1998 versions were behind a publisher login.
 The literature and pinned Circus revision were inspected on 15–16 October 2026;
 the revision was not rebuilt. Back–von Wright and Chen were checked through
 indexed copies because publisher access was unavailable. No correspondence
